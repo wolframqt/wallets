@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wallets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        ios: {
+                            textMuted: 'rgba(235, 235, 245, 0.62)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: #06070a;
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Orbs for Semi-Matte Vibrant Liquid Glass */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle at 50% -10%, #161b2e 0%, #06070a 62%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(78px);
+            opacity: 0.42;
+            will-change: transform;
+        }
+
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            top: -80px;
+            left: -70px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+        }
+
+        .orb-2 {
+            width: 280px;
+            height: 280px;
+            top: 220px;
+            right: -90px;
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+        }
+
+        .orb-3 {
+            width: 260px;
+            height: 260px;
+            bottom: -60px;
+            left: 10%;
+            background: linear-gradient(135deg, #059669, #3b82f6);
+            opacity: 0.3;
+        }
+
+        /* Semi-Matte Liquid Glass Surfaces (~50% matte) */
+        .satin-glass {
+            background: rgba(24, 26, 36, 0.56);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 12px 32px rgba(0, 0, 0, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px) saturate(150%);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+
+        .glass-pill:active {
+            transform: scale(0.96);
+        }
+
+        .glass-pill.active {
+            background: rgba(255, 255, 255, 0.92);
+            color: #090b10;
+            border-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.18);
+        }
+
+        .glass-select {
+            background-color: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(14px) saturate(150%);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.92);
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.75)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px;
+        }
+
+        .glass-select option {
+            background-color: #141720;
+            color: #ffffff;
+        }
+
+        /* Wallet Card Stack */
+        .wallet-stack {
+            position: relative;
+            width: 100%;
+            min-height: 196px;
+            transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .wallet-card {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 196px;
+            border-radius: 24px;
+            padding: 14px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 -4px 18px rgba(0, 0, 0, 0.28),
+                0 16px 34px rgba(0, 0, 0, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.34);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        /* Subtle satin sheen overlay */
+        .wallet-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 52%),
+                linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.16) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Centered Watermark Logo (50% opacity, behind text content) */
+        .card-watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 0;
+            padding: 16px;
+        }
+
+        .wallet-card:active:not(.dragging) {
+            filter: brightness(0.96);
+        }
+
+        .wallet-card.dragging {
+            transition: none !important;
+            z-index: 999 !important;
+            box-shadow:
+                0 28px 54px rgba(0, 0, 0, 0.78),
+                0 0 0 1.5px rgba(255, 255, 255, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            filter: brightness(1.07);
+            cursor: grabbing;
+        }
+
+        /* Rich Semi-Matte Card Themes */
+        .theme-sapphire {
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.88) 0%, rgba(30, 64, 175, 0.86) 50%, rgba(14, 116, 144, 0.9) 100%);
+        }
+
+        .theme-emerald {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.88) 0%, rgba(4, 120, 87, 0.86) 50%, rgba(15, 118, 110, 0.9) 100%);
+        }
+
+        .theme-violet {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.88) 0%, rgba(124, 58, 237, 0.85) 52%, rgba(162, 28, 175, 0.88) 100%);
+        }
+
+        .theme-amber {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.9) 0%, rgba(180, 83, 9, 0.88) 55%, rgba(146, 64, 14, 0.92) 100%);
+        }
+
+        .theme-slate {
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.9) 0%, rgba(51, 65, 85, 0.9) 52%, rgba(30, 41, 59, 0.94) 100%);
+        }
+
+        .theme-rose {
+            background: linear-gradient(135deg, rgba(225, 29, 72, 0.88) 0%, rgba(190, 18, 60, 0.86) 52%, rgba(136, 19, 55, 0.92) 100%);
+        }
+
+        /* EMV Metallic Chip */
+        .card-chip {
+            width: 38px;
+            height: 27px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, rgba(254, 240, 138, 0.92) 0%, rgba(217, 179, 102, 0.88) 50%, rgba(254, 249, 195, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.22);
+        }
+
+        .card-chip::after {
+            content: '';
+            position: absolute;
+            inset: 5px 8px;
+            border: 1px solid rgba(120, 82, 20, 0.38);
+            border-radius: 3px;
+        }
+
+        /* Bottom Sheet Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 50;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 440px;
+            border-radius: 30px 30px 0 0;
+            background: rgba(20, 22, 32, 0.86);
+            backdrop-filter: blur(22px) saturate(170%);
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-bottom: none;
+            padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open .modal-sheet {
+            transform: translateY(0);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(24px + env(safe-area-inset-bottom));
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(28, 30, 42, 0.9);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 10px 18px;
+            border-radius: 9999px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 80;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background Orbs -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Main Mobile-First Container -->
+    <main class="relative z-10 w-full max-w-[430px] mx-auto px-4 pt-5 pb-12 min-h-screen flex flex-col">
+        <!-- Top Header -->
+        <header class="flex items-center justify-between mb-4">
+            <h1 class="text-[32px] font-extrabold tracking-tight text-white leading-none">Wallets</h1>
+            <div class="flex items-center gap-2">
+                <!-- Toggle Privacy Button -->
+                <button id="privacyToggleBtn" type="button" aria-label="Sembunyikan atau tampilkan saldo"
+                    class="satin-glass w-10 h-10 rounded-full flex items-center justify-center text-white/90 hover:text-white active:scale-95 transition">
+                    <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+                <!-- Add Card Button -->
+                <button id="addCardBtn" type="button" aria-label="Tambah kartu baru"
+                    class="satin-glass w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/15 hover:bg-white/25 active:scale-95 transition">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Net Worth Summary Card -->
+        <section class="satin-glass rounded-[26px] p-4 mb-4">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[12px] font-medium uppercase tracking-wider text-ios-textMuted">Total Net Worth</span>
+                <span id="assetCountBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-white/85">0 Aset</span>
+            </div>
+            <div id="totalNetWorth" class="text-[30px] font-extrabold tracking-tight text-white tabular-nums leading-tight mb-3">
+                Rp 0
+            </div>
+
+            <!-- Dynamic Allocation Progress Bar -->
+            <div id="allocationBar" class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden flex gap-0.5 mb-2.5">
+                <!-- Segments injected dynamically -->
+            </div>
+
+            <!-- Dynamic Category Percentage Legend -->
+            <div id="allocationLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]">
+                <!-- Legend items injected dynamically -->
+            </div>
+        </section>
+
+        <!-- Category Filter Pills & Sort Controls -->
+        <section class="flex items-center justify-between gap-2 mb-3">
+            <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+                <!-- Dynamic filter pills injected by JS -->
+            </div>
+            <select id="sortSelect" aria-label="Urutkan kartu"
+                class="glass-select shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium outline-none cursor-pointer">
+                <option value="manual">Manual</option>
+                <option value="balance_desc">Saldo ↓</option>
+                <option value="balance_asc">Saldo ↑</option>
+                <option value="name_asc">A–Z</option>
+                <option value="name_desc">Z–A</option>
+            </select>
+        </section>
+
+        <!-- Wallet Cards Stack -->
+        <section class="flex-1 flex flex-col">
+            <div id="walletStack" class="wallet-stack">
+                <!-- Cards rendered dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden satin-glass rounded-[24px] p-8 text-center mt-2">
+                <p class="text-[15px] font-semibold text-white mb-1">Belum ada kartu</p>
+                <p class="text-[13px] text-ios-textMuted mb-4">Ketuk tombol + di kanan atas untuk menambahkan aset pertama Anda.</p>
+                <button id="emptyAddBtn" type="button"
+                    class="px-4 py-2 rounded-full bg-white text-black text-[13px] font-semibold active:scale-95 transition">
+                    + Tambah Kartu
+                </button>
+            </div>
+
+            <p id="dragHint" class="text-center text-[11px] text-ios-textMuted mt-4">
+                Tahan kartu sejenak lalu geser untuk menyusun urutan manual.
+            </p>
+        </section>
+    </main>
+
+    <!-- Card Detail Bottom Sheet -->
+    <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailCardName">
+        <div class="modal-sheet">
+            <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <p id="detailSubtitle" class="text-[11px] font-semibold uppercase tracking-wider text-ios-textMuted mb-0.5">Detail Kartu</p>
+                    <h2 id="detailCardName" class="text-[20px] font-bold text-white leading-snug">Nama Kartu</h2>
+                </div>
+                <button id="closeDetailBtn" type="button" aria-label="Tutup detail"
+                    class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:text-white active:scale-95 transition shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="satin-glass rounded-[18px] divide-y divide-white/10 mb-3 text-[13px]">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <span class="text-ios-textMuted">Kategori</span>
+                    <span id="detailCategory" class="font-semibold text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between px-4 py-3">
+                    <span class="text-ios-textMuted">Porsi dari Net Worth</span>
+                    <span id="detailPercent" class="font-semibold text-white">0%</span>
+                </div>
+                <div class="flex items-center justify-between px-4 py-3">
+                    <span class="text-ios-textMuted">Saldo</span>
+                    <span id="detailBalance" class="font-bold text-white tabular-nums">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Subtle Frosted Glass Note Box (Shown only when notes exist) -->
+            <div id="detailNotesWrapper" class="hidden satin-glass rounded-[16px] px-4 py-3 mb-3">
+                <p class="text-[11px] font-medium text-ios-textMuted mb-1">Catatan</p>
+                <p id="detailNotesText" class="text-[12.5px] text-white/90 leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <!-- Last Updated Timestamp -->
+            <p id="detailUpdatedAt" class="text-center text-[11px] text-ios-textMuted mb-4">
+                Terakhir diperbarui: -
+            </p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="editCardBtn" type="button"
+                    class="py-3 rounded-[16px] bg-white text-black text-[14px] font-semibold active:scale-95 transition">
+                    Edit Kartu
+                </button>
+                <button id="deleteCardBtn" type="button"
+                    class="py-3 rounded-[16px] bg-rose-500/20 border border-rose-400/35 text-rose-200 text-[14px] font-semibold active:scale-95 transition">
+                    Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Card Form Bottom Sheet -->
+    <div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+        <div class="modal-sheet">
+            <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="formModalTitle" class="text-[20px] font-bold text-white">Tambah Kartu</h2>
+                <button id="closeFormBtn" type="button" aria-label="Tutup form"
+                    class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:text-white active:scale-95 transition">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="cardForm" class="space-y-3.5">
+                <div>
+                    <label for="cardNameInput" class="block text-[12px] font-medium text-ios-textMuted mb-1.5">Nama Kartu / Rekening</label>
+                    <input id="cardNameInput" type="text" required maxlength="40" placeholder="Misal: BCA Tabungan, Bibit"
+                        class="w-full rounded-[14px] bg-white/10 border border-white/15 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none focus:border-white/40">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="cardCategoryInput" class="block text-[12px] font-medium text-ios-textMuted mb-1.5">Kategori</label>
+                        <select id="cardCategoryInput"
+                            class="glass-select w-full rounded-[14px] px-3.5 py-2.5 text-[14px] outline-none focus:border-white/40">
+                            <option value="Cash">Cash</option>
+                            <option value="Investment">Investment</option>
+                            <option value="Deposito">Deposito</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cardBalanceInput" class="block text-[12px] font-medium text-ios-textMuted mb-1.5">Saldo (Rp)</label>
+                        <input id="cardBalanceInput" type="number" inputmode="numeric" min="0" step="1" required placeholder="0"
+                            class="w-full rounded-[14px] bg-white/10 border border-white/15 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none focus:border-white/40 tabular-nums">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="cardLogoInput" class="block text-[12px] font-medium text-ios-textMuted mb-1.5">Institusi / Logo (opsional)</label>
+                    <select id="cardLogoInput"
+                        class="glass-select w-full rounded-[14px] px-3.5 py-2.5 text-[14px] outline-none focus:border-white/40">
+                        <option value="auto">Auto dari Nama</option>
+                        <option value="bca">BCA</option>
+                        <option value="mandiri">Mandiri</option>
+                        <option value="bni">BNI</option>
+                        <option value="bri">BRI</option>
+                        <option value="jago">Jago</option>
+                        <option value="seabank">SeaBank</option>
+                        <option value="jenius">Jenius</option>
+                        <option value="blu">blu</option>
+                        <option value="gopay">GoPay</option>
+                        <option value="ovo">OVO</option>
+                        <option value="dana">DANA</option>
+                        <option value="shopee">ShopeePay</option>
+                        <option value="bibit">Bibit</option>
+                        <option value="bareksa">Bareksa</option>
+                        <option value="ajaib">Ajaib</option>
+                        <option value="pluang">Pluang</option>
+                        <option value="stockbit">Stockbit</option>
+                        <option value="none">Tidak Ada</option>
+                    </select>
+                </div>
+
+                <div>
+                    <span class="block text-[12px] font-medium text-ios-textMuted mb-2">Warna Kartu</span>
+                    <div id="themePicker" class="grid grid-cols-6 gap-2.5">
+                        <!-- Theme swatches rendered by JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <label for="cardNotesInput" class="block text-[12px] font-medium text-ios-textMuted mb-1.5">Catatan (opsional)</label>
+                    <textarea id="cardNotesInput" rows="2" maxlength="160" placeholder="No. rekening, target, atau jatuh tempo..."
+                        class="w-full rounded-[14px] bg-white/10 border border-white/15 px-3.5 py-2.5 text-[13.5px] text-white placeholder-white/35 outline-none focus:border-white/40 resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button id="cancelFormBtn" type="button"
+                        class="flex-1 py-3 rounded-[16px] bg-white/10 border border-white/15 text-white text-[14px] font-semibold active:scale-95 transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-3 rounded-[16px] bg-white text-black text-[14px] font-semibold active:scale-95 transition">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        // ============================================================
+        // CONSTANTS & CONFIGURATION
+        // ============================================================
+        const STORAGE_KEY = 'apple_wallet_net_worth_v1';
+        const SORT_STORAGE_KEY = 'apple_wallet_net_worth_v1_sort';
+        const CARD_HEIGHT = 196;
+        const CARD_STACK_OFFSET = 54;
+        const LONG_PRESS_MS = 280;
+
+        const CATEGORY_META = {
+            Cash: { label: 'Cash', color: '#3b82f6' },
+            Investment: { label: 'Investment', color: '#10b981' },
+            Deposito: { label: 'Deposito', color: '#8b5cf6' }
+        };
+
+        const CARD_THEMES = [
+            { id: 'sapphire', label: 'Sapphire Blue', className: 'theme-sapphire', swatch: '#2563eb' },
+            { id: 'emerald', label: 'Emerald Green', className: 'theme-emerald', swatch: '#059669' },
+            { id: 'violet', label: 'Rich Violet', className: 'theme-violet', swatch: '#7c3aed' },
+            { id: 'amber', label: 'Warm Amber', className: 'theme-amber', swatch: '#d97706' },
+            { id: 'slate', label: 'Slate Titanium', className: 'theme-slate', swatch: '#475569' },
+            { id: 'rose', label: 'Rose Crimson', className: 'theme-rose', swatch: '#e11d48' }
+        ];
+
+        const DEFAULT_CARDS = [
+            {
+                id: 'card-default-cash',
+                name: 'BCA Main Account',
+                category: 'Cash',
+                balance: 25000000,
+                theme: 'sapphire',
+                logo: 'auto',
+                notes: 'Dana operasional & kebutuhan bulanan',
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: 'card-default-invest',
+                name: 'Reksa Dana / Saham',
+                category: 'Investment',
+                balance: 45000000,
+                theme: 'emerald',
+                logo: 'auto',
+                notes: 'Portofolio jangka panjang',
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: 'card-default-deposito',
+                name: 'Deposito Berjangka',
+                category: 'Deposito',
+                balance: 30000000,
+                theme: 'violet',
+                logo: 'auto',
+                notes: 'Jatuh tempo tenor 6 bulan',
+                updatedAt: new Date().toISOString()
+            }
+        ];
+
+        // ============================================================
+        // WATERMARK LOGO SVGs (Inline, crisp, white, rendered at 50% opacity)
+        // ============================================================
+        const LOGO_SVGS = {
+            bca: `<svg width="140" height="44" viewBox="0 0 140 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g transform="translate(8,6)">
+                    <circle cx="16" cy="16" r="14" stroke="#ffffff" stroke-width="2.6"/>
+                    <path d="M16 7C11.8 11.2 10 15.2 10 19.2C10 22.8 12.6 25 16 25C19.4 25 22 22.8 22 19.2C22 15.2 20.2 11.2 16 7Z" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+                    <path d="M16 11V25" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+                </g>
+                <text x="48" y="31" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" font-style="italic" letter-spacing="1">BCA</text>
+            </svg>`,
+
+            mandiri: `<svg width="160" height="44" viewBox="0 0 160 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M18 14C34 4 62 4 78 13C62 10 38 11 18 14Z" fill="#ffffff"/>
+                <text x="16" y="34" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="0.5">mandiri</text>
+            </svg>`,
+
+            bni: `<svg width="128" height="44" viewBox="0 0 128 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="64" y="31" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="900" letter-spacing="2">BNI</text>
+                <rect x="26" y="36" width="76" height="3" rx="1.5" fill="#ffffff"/>
+            </svg>`,
+
+            bri: `<svg width="136" height="44" viewBox="0 0 136 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="14" y="9" width="24" height="26" rx="5" stroke="#ffffff" stroke-width="2.6"/>
+                <path d="M21 16H27.5C29.4 16 30.8 17.1 30.8 18.8C30.8 20.1 30 21.1 28.8 21.5C30.3 21.9 31.2 23 31.2 24.5C31.2 26.5 29.6 28 27.4 28H21V16Z" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+                <text x="48" y="32" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="1.5">BRI</text>
+            </svg>`,
+
+            jago: `<svg width="130" height="44" viewBox="0 0 130 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="24" cy="22" r="10" stroke="#ffffff" stroke-width="2.6"/>
+                <path d="M24 12V24C24 27 21.8 29 19 29" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <text x="42" y="31" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="800" letter-spacing="0.3">Jago</text>
+            </svg>`,
+
+            seabank: `<svg width="160" height="44" viewBox="0 0 160 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="80" y="31" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="0.4">SeaBank</text>
+                <path d="M36 37C52 33 70 33 80 36C90 39 108 39 124 35" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>`,
+
+            jenius: `<svg width="144" height="44" viewBox="0 0 144 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="72" y="30" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="0.6">Jenius</text>
+            </svg>`,
+
+            blu: `<svg width="136" height="44" viewBox="0 0 136 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="68" y="29" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="0.5">blu</text>
+                <text x="68" y="40" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.4">by BCA Digital</text>
+            </svg>`,
+
+            gopay: `<svg width="140" height="44" viewBox="0 0 140 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="24" cy="22" r="10" stroke="#ffffff" stroke-width="2.8"/>
+                <circle cx="24" cy="22" r="4" fill="#ffffff"/>
+                <text x="42" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.2">gopay</text>
+            </svg>`,
+
+            ovo: `<svg width="120" height="44" viewBox="0 0 120 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="60" y="32" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="900" letter-spacing="2">OVO</text>
+            </svg>`,
+
+            dana: `<svg width="136" height="44" viewBox="0 0 136 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M16 17C20 13 26 13 30 17C34 21 34 27 30 31C26 35 20 35 16 31V17Z" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+                <text x="42" y="31" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="900" letter-spacing="1.5">DANA</text>
+            </svg>`,
+
+            shopee: `<svg width="164" height="44" viewBox="0 0 164 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="82" y="30" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="0.2">ShopeePay</text>
+            </svg>`,
+
+            bibit: `<svg width="132" height="44" viewBox="0 0 132 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M22 30V18C22 13 26 10 31 10C31 15 27 18 22 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M22 22C17 22 14 19 14 14C19 14 22 17 22 22Z" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
+                <text x="40" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="800">bibit</text>
+            </svg>`,
+
+            bareksa: `<svg width="152" height="44" viewBox="0 0 152 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polyline points="14,29 22,21 28,26 36,15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="44" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800">Bareksa</text>
+            </svg>`,
+
+            ajaib: `<svg width="132" height="44" viewBox="0 0 132 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polygon points="24,11 33,29 15,29" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+                <text x="42" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="800">ajaib</text>
+            </svg>`,
+
+            pluang: `<svg width="144" height="44" viewBox="0 0 144 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="24" cy="22" r="9" stroke="#ffffff" stroke-width="2.5"/>
+                <path d="M24 17V27M19 22H29" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <text x="41" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">pluang</text>
+            </svg>`,
+
+            stockbit: `<svg width="152" height="44" viewBox="0 0 152 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polyline points="14,28 21,20 27,25 35,14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="43" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800">Stockbit</text>
+            </svg>`,
+
+            saham: `<svg width="144" height="44" viewBox="0 0 144 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polyline points="16,30 26,20 34,26 46,12" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="38,12 46,12 46,20" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="56" y="30" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800">Saham</text>
+            </svg>`,
+
+            // Category Fallbacks
+            cat_cash: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 21h18"></path>
+                <path d="M3 10h18"></path>
+                <path d="M5 6l7-3 7 3"></path>
+                <path d="M4 10v11"></path>
+                <path d="M20 10v11"></path>
+                <path d="M8 14v3"></path>
+                <path d="M12 14v3"></path>
+                <path d="M16 14v3"></path>
+            </svg>`,
+
+            cat_investment: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>`,
+
+            cat_deposito: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                <circle cx="12" cy="16" r="1.2" fill="#ffffff"></circle>
+            </svg>`
+        };
+
+        const VALID_LOGO_KEYS = [
+            'auto', 'bca', 'mandiri', 'bni', 'bri', 'jago', 'seabank', 'jenius',
+            'blu', 'gopay', 'ovo', 'dana', 'shopee', 'bibit', 'bareksa', 'ajaib',
+            'pluang', 'stockbit', 'none'
+        ];
+
+        function getCardLogoMarkup(card) {
+            const explicitLogo = card.logo || 'auto';
+            if (explicitLogo === 'none') return '';
+
+            if (explicitLogo !== 'auto' && LOGO_SVGS[explicitLogo]) {
+                return LOGO_SVGS[explicitLogo];
+            }
+
+            // Auto-detect from card name (case-insensitive)
+            const lower = (card.name || '').toLowerCase();
+            if (lower.includes('blu')) return LOGO_SVGS.blu;
+            if (lower.includes('bca')) return LOGO_SVGS.bca;
+            if (lower.includes('mandiri')) return LOGO_SVGS.mandiri;
+            if (lower.includes('bni')) return LOGO_SVGS.bni;
+            if (lower.includes('bri')) return LOGO_SVGS.bri;
+            if (lower.includes('jago')) return LOGO_SVGS.jago;
+            if (lower.includes('seabank') || lower.includes('sea bank')) return LOGO_SVGS.seabank;
+            if (lower.includes('jenius')) return LOGO_SVGS.jenius;
+            if (lower.includes('gopay') || lower.includes('go-pay')) return LOGO_SVGS.gopay;
+            if (lower.includes('ovo')) return LOGO_SVGS.ovo;
+            if (lower.includes('dana') && !lower.includes('reksa')) return LOGO_SVGS.dana;
+            if (lower.includes('shopee')) return LOGO_SVGS.shopee;
+            if (lower.includes('bibit')) return LOGO_SVGS.bibit;
+            if (lower.includes('bareksa')) return LOGO_SVGS.bareksa;
+            if (lower.includes('ajaib')) return LOGO_SVGS.ajaib;
+            if (lower.includes('pluang')) return LOGO_SVGS.pluang;
+            if (lower.includes('stockbit')) return LOGO_SVGS.stockbit;
+            if (lower.includes('saham')) return LOGO_SVGS.saham;
+
+            // Category fallback
+            if (card.category === 'Investment') return LOGO_SVGS.cat_investment;
+            if (card.category === 'Deposito') return LOGO_SVGS.cat_deposito;
+            return LOGO_SVGS.cat_cash;
+        }
+
+        // ============================================================
+        // APPLICATION STATE
+        // ============================================================
+        let cards = [];
+        let isPrivacyHidden = false;
+        let activeFilter = 'All';
+        let activeSort = 'manual';
+        let selectedCardId = null;
+        let editingCardId = null;
+        let selectedTheme = 'sapphire';
+        let toastTimer = null;
+
+        // Drag & Drop State (Press & Hold ~280ms)
+        let pressTimer = null;
+        let isDragging = false;
+        let suppressNextClick = false;
+        let draggedCardId = null;
+        let draggedEl = null;
+        let pointerStartY = 0;
+        let pointerStartX = 0;
+        let dragStartOffsetY = 0;
+        let currentVisibleOrder = [];
+
+        // ============================================================
+        // DOM ELEMENTS
+        // ============================================================
+        const privacyToggleBtn = document.getElementById('privacyToggleBtn');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const addCardBtn = document.getElementById('addCardBtn');
+        const emptyAddBtn = document.getElementById('emptyAddBtn');
+        const totalNetWorthEl = document.getElementById('totalNetWorth');
+        const assetCountBadge = document.getElementById('assetCountBadge');
+        const allocationBar = document.getElementById('allocationBar');
+        const allocationLegend = document.getElementById('allocationLegend');
+        const filterPills = document.getElementById('filterPills');
+        const sortSelect = document.getElementById('sortSelect');
+        const walletStack = document.getElementById('walletStack');
+        const emptyState = document.getElementById('emptyState');
+        const dragHint = document.getElementById('dragHint');
+        const toastEl = document.getElementById('toast');
+
+        const detailModal = document.getElementById('detailModal');
+        const closeDetailBtn = document.getElementById('closeDetailBtn');
+        const detailCardName = document.getElementById('detailCardName');
+        const detailCategory = document.getElementById('detailCategory');
+        const detailPercent = document.getElementById('detailPercent');
+        const detailBalance = document.getElementById('detailBalance');
+        const detailNotesWrapper = document.getElementById('detailNotesWrapper');
+        const detailNotesText = document.getElementById('detailNotesText');
+        const detailUpdatedAt = document.getElementById('detailUpdatedAt');
+        const editCardBtn = document.getElementById('editCardBtn');
+        const deleteCardBtn = document.getElementById('deleteCardBtn');
+
+        const formModal = document.getElementById('formModal');
+        const formModalTitle = document.getElementById('formModalTitle');
+        const closeFormBtn = document.getElementById('closeFormBtn');
+        const cancelFormBtn = document.getElementById('cancelFormBtn');
+        const cardForm = document.getElementById('cardForm');
+        const cardNameInput = document.getElementById('cardNameInput');
+        const cardCategoryInput = document.getElementById('cardCategoryInput');
+        const cardBalanceInput = document.getElementById('cardBalanceInput');
+        const cardLogoInput = document.getElementById('cardLogoInput');
+        const cardNotesInput = document.getElementById('cardNotesInput');
+        const themePickerEl = document.getElementById('themePicker');
+
+        // ============================================================
+        // HELPER FUNCTIONS
+        // ============================================================
+        function formatIDR(amount) {
+            const safeVal = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+            if (isPrivacyHidden) return 'Rp ••••••••';
+            return 'Rp ' + Math.round(safeVal).toLocaleString('id-ID');
+        }
+
+        function formatRelativeTime(isoString) {
+            if (!isoString) return 'Belum tercatat';
+            const date = new Date(isoString);
+            if (Number.isNaN(date.getTime())) return 'Belum tercatat';
+
+            const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (diffSec < 60) return 'Baru saja';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} menit lalu`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour} jam lalu`;
+            const diffDay = Math.floor(diffHour / 24);
+            if (diffDay < 7) return `${diffDay} hari lalu`;
+
+            return date.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2200);
+        }
+
+        function getTotalNetWorth() {
+            return cards.reduce((sum, c) => sum + (Number(c.balance) || 0), 0);
+        }
+
+        function getThemeClass(themeId) {
+            const found = CARD_THEMES.find(t => t.id === themeId);
+            return found ? found.className : 'theme-sapphire';
+        }
+
+        // ============================================================
+        // LOCAL STORAGE PERSISTENCE
+        // ============================================================
+        function loadFromStorage() {
+            try {
+                const rawSort = localStorage.getItem(SORT_STORAGE_KEY);
+                const validSorts = ['manual', 'balance_desc', 'balance_asc', 'name_asc', 'name_desc'];
+                activeSort = validSorts.includes(rawSort) ? rawSort : 'manual';
+                sortSelect.value = activeSort;
+
+                const rawCards = localStorage.getItem(STORAGE_KEY);
+                if (!rawCards) {
+                    cards = DEFAULT_CARDS.map(c => ({ ...c }));
+                    saveCardsToStorage();
+                    return;
+                }
+
+                const parsed = JSON.parse(rawCards);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    cards = DEFAULT_CARDS.map(c => ({ ...c }));
+                    saveCardsToStorage();
+                    return;
+                }
+
+                cards = parsed.map(c => ({
+                    id: c.id || ('card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                    name: String(c.name || 'Aset'),
+                    category: CATEGORY_META[c.category] ? c.category : 'Cash',
+                    balance: Math.max(0, Number(c.balance) || 0),
+                    theme: CARD_THEMES.some(t => t.id === c.theme) ? c.theme : 'sapphire',
+                    logo: VALID_LOGO_KEYS.includes(c.logo) ? c.logo : 'auto',
+                    notes: typeof c.notes === 'string' ? c.notes : '',
+                    updatedAt: c.updatedAt || new Date().toISOString()
+                }));
+            } catch (err) {
+                cards = DEFAULT_CARDS.map(c => ({ ...c }));
+                saveCardsToStorage();
+            }
+        }
+
+        function saveCardsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+            } catch (err) {
+                showToast('Gagal menyimpan ke memori lokal');
+            }
+        }
+
+        function saveSortToStorage() {
+            try {
+                localStorage.setItem(SORT_STORAGE_KEY, activeSort);
+            } catch (err) {
+                // Ignore storage quota errors
+            }
+        }
+
+        // ============================================================
+        // FILTERING & SORTING
+        // ============================================================
+        function getCategoryTotals() {
+            const totals = { Cash: 0, Investment: 0, Deposito: 0 };
+            cards.forEach(c => {
+                if (totals[c.category] !== undefined) {
+                    totals[c.category] += Number(c.balance) || 0;
+                }
+            });
+            return totals;
+        }
+
+        function getActiveCategories() {
+            const totals = getCategoryTotals();
+            return Object.keys(CATEGORY_META).filter(cat => totals[cat] > 0);
+        }
+
+        function getFilteredAndSortedCards() {
+            let list = activeFilter === 'All'
+                ? [...cards]
+                : cards.filter(c => c.category === activeFilter);
+
+            switch (activeSort) {
+                case 'balance_desc':
+                    list.sort((a, b) => (b.balance || 0) - (a.balance || 0));
+                    break;
+                case 'balance_asc':
+                    list.sort((a, b) => (a.balance || 0) - (b.balance || 0));
+                    break;
+                case 'name_asc':
+                    list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+                    break;
+                case 'name_desc':
+                    list.sort((a, b) => b.name.localeCompare(a.name, 'id'));
+                    break;
+                case 'manual':
+                default:
+                    break;
+            }
+            return list;
+        }
+
+        // ============================================================
+        // RENDERING
+        // ============================================================
+        function renderSummary() {
+            const total = getTotalNetWorth();
+            const totals = getCategoryTotals();
+            const activeCats = Object.keys(CATEGORY_META).filter(cat => totals[cat] > 0);
+
+            totalNetWorthEl.textContent = formatIDR(total);
+            assetCountBadge.textContent = `${cards.length} Aset`;
+
+            if (total <= 0 || activeCats.length === 0) {
+                allocationBar.innerHTML = '';
+                allocationLegend.innerHTML = '<span class="text-ios-textMuted text-[12px]">Belum ada alokasi aset.</span>';
+                return;
+            }
+
+            allocationBar.innerHTML = activeCats.map(cat => {
+                const pct = (totals[cat] / total) * 100;
+                return `<div style="width:${pct.toFixed(2)}%; background:${CATEGORY_META[cat].color};" class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"></div>`;
+            }).join('');
+
+            allocationLegend.innerHTML = activeCats.map(cat => {
+                const pct = (totals[cat] / total) * 100;
+                const pctStr = pct % 1 === 0 ? `${pct.toFixed(0)}%` : `${pct.toFixed(1)}%`;
+                return `
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full shrink-0" style="background:${CATEGORY_META[cat].color};"></span>
+                        <span class="text-ios-textMuted">${CATEGORY_META[cat].label}</span>
+                        <span class="font-semibold text-white tabular-nums">${pctStr}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFilters() {
+            const activeCats = getActiveCategories();
+            if (activeFilter !== 'All' && !activeCats.includes(activeFilter)) {
+                activeFilter = 'All';
+            }
+
+            const pills = [{ id: 'All', label: 'Semua' }, ...activeCats.map(cat => ({ id: cat, label: CATEGORY_META[cat].label }))];
+
+            filterPills.innerHTML = pills.map(p => `
+                <button type="button" data-filter="${p.id}"
+                    class="glass-pill shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium ${activeFilter === p.id ? 'active' : 'text-white/85'}">
+                    ${p.label}
+                </button>
+            `).join('');
+
+            filterPills.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.dataset.filter;
+                    renderAll();
+                });
+            });
+        }
+
+        function renderCards() {
+            const total = getTotalNetWorth();
+            const list = getFilteredAndSortedCards();
+            currentVisibleOrder = list.map(c => c.id);
+
+            if (list.length === 0) {
+                walletStack.innerHTML = '';
+                walletStack.style.height = '0px';
+                emptyState.classList.remove('hidden');
+                dragHint.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            dragHint.classList.toggle('hidden', list.length < 2);
+
+            const stackHeight = ((list.length - 1) * CARD_STACK_OFFSET) + CARD_HEIGHT;
+            walletStack.style.height = `${stackHeight}px`;
+
+            walletStack.innerHTML = list.map((card, index) => {
+                const pct = total > 0 ? ((card.balance || 0) / total) * 100 : 0;
+                const pctText = pct % 1 === 0 ? `${pct.toFixed(0)}%` : `${pct.toFixed(1)}%`;
+                const topY = index * CARD_STACK_OFFSET;
+                const logoMarkup = getCardLogoMarkup(card);
+
+                return `
+                    <article
+                        class="wallet-card ${getThemeClass(card.theme)}"
+                        data-id="${escapeHTML(card.id)}"
+                        data-index="${index}"
+                        style="transform: translateY(${topY}px); z-index: ${index + 1};">
+                        <!-- Centered Watermark Logo (50% opacity, behind text) -->
+                        ${logoMarkup ? `<div class="card-watermark" aria-hidden="true">${logoMarkup}</div>` : ''}
+
+                        <!-- Top Row: Always visible even when stacked -->
+                        <div class="relative z-[1] flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-[10.5px] font-semibold uppercase tracking-wider text-white/75 leading-tight">${escapeHTML(card.category)}</p>
+                                <h3 class="text-[16px] font-bold text-white truncate leading-snug">${escapeHTML(card.name)}</h3>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-[15.5px] font-extrabold text-white tabular-nums leading-snug">${formatIDR(card.balance)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Row: Chip & Allocation Badge -->
+                        <div class="relative z-[1] flex items-end justify-between">
+                            <div class="card-chip" aria-hidden="true"></div>
+                            <span class="px-2.5 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-semibold text-white/95 tabular-nums backdrop-blur-sm">
+                                ${pctText}
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            attachCardInteractions();
+        }
+
+        function renderThemePicker() {
+            themePickerEl.innerHTML = CARD_THEMES.map(t => `
+                <button type="button" data-theme="${t.id}" aria-label="${t.label}"
+                    class="w-full aspect-square rounded-full border-2 transition transform active:scale-90 ${selectedTheme === t.id ? 'border-white scale-110 shadow-lg' : 'border-white/20 opacity-80'}"
+                    style="background:${t.swatch};"></button>
+            `).join('');
+
+            themePickerEl.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedTheme = btn.dataset.theme;
+                    renderThemePicker();
+                });
+            });
+        }
+
+        function renderAll() {
+            renderSummary();
+            renderFilters();
+            renderCards();
+        }
+
+        // ============================================================
+        // PRESS & HOLD (~280ms) -> DRAG -> DROP
+        // ============================================================
+        function cancelPressTimer() {
+            if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            }
+        }
+
+        function attachCardInteractions() {
+            const cardEls = walletStack.querySelectorAll('.wallet-card');
+
+            cardEls.forEach(el => {
+                el.addEventListener('click', () => {
+                    if (suppressNextClick || isDragging) {
+                        suppressNextClick = false;
+                        return;
+                    }
+                    const id = el.dataset.id;
+                    openDetailModal(id);
+                });
+
+                el.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    if (currentVisibleOrder.length < 2) return;
+
+                    pointerStartX = e.clientX;
+                    pointerStartY = e.clientY;
+                    draggedCardId = el.dataset.id;
+                    draggedEl = el;
+
+                    cancelPressTimer();
+                    pressTimer = setTimeout(() => {
+                        startDrag();
+                    }, LONG_PRESS_MS);
+                });
+
+                el.addEventListener('contextmenu', (e) => {
+                    if (isDragging) e.preventDefault();
+                });
+            });
+        }
+
+        function startDrag() {
+            if (!draggedEl || !draggedCardId) return;
+            isDragging = true;
+            suppressNextClick = true;
+
+            if (navigator.vibrate) {
+                try { navigator.vibrate(18); } catch (_) {}
+            }
+
+            if (activeSort !== 'manual') {
+                const ordered = getFilteredAndSortedCards();
+                const otherCards = cards.filter(c => !ordered.some(o => o.id === c.id));
+                cards = [...ordered, ...otherCards];
+                activeSort = 'manual';
+                sortSelect.value = 'manual';
+                saveSortToStorage();
+                saveCardsToStorage();
+            }
+
+            const idx = currentVisibleOrder.indexOf(draggedCardId);
+            dragStartOffsetY = idx * CARD_STACK_OFFSET;
+
+            draggedEl.classList.add('dragging');
+            draggedEl.style.transform = `translateY(${dragStartOffsetY}px) scale(1.03)`;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function handleGlobalPointerMove(e) {
+            if (!isDragging) {
+                if (pressTimer) {
+                    const dx = Math.abs(e.clientX - pointerStartX);
+                    const dy = Math.abs(e.clientY - pointerStartY);
+                    if (dx > 8 || dy > 8) {
+                        cancelPressTimer();
+                    }
+                }
+                return;
+            }
+
+            e.preventDefault();
+            const deltaY = e.clientY - pointerStartY;
+            const maxY = (currentVisibleOrder.length - 1) * CARD_STACK_OFFSET;
+            const nextY = Math.max(-16, Math.min(maxY + 16, dragStartOffsetY + deltaY));
+
+            draggedEl.style.transform = `translateY(${nextY}px) scale(1.03)`;
+
+            const currentIndex = currentVisibleOrder.indexOf(draggedCardId);
+            const targetIndex = Math.max(
+                0,
+                Math.min(currentVisibleOrder.length - 1, Math.round(nextY / CARD_STACK_OFFSET))
+            );
+
+            if (targetIndex !== currentIndex && currentIndex !== -1) {
+                currentVisibleOrder.splice(currentIndex, 1);
+                currentVisibleOrder.splice(targetIndex, 0, draggedCardId);
+
+                currentVisibleOrder.forEach((id, idx) => {
+                    const el = walletStack.querySelector(`.wallet-card[data-id="${CSS.escape(id)}"]`);
+                    if (el && id !== draggedCardId) {
+                        el.style.transform = `translateY(${idx * CARD_STACK_OFFSET}px)`;
+                        el.style.zIndex = String(idx + 1);
+                    }
+                });
+            }
+        }
+
+        function handleGlobalPointerEnd() {
+            cancelPressTimer();
+            if (!isDragging) return;
+
+            isDragging = false;
+            document.body.style.overflow = '';
+
+            if (draggedEl) {
+                draggedEl.classList.remove('dragging');
+            }
+
+            const visibleSet = new Set(currentVisibleOrder);
+            const visibleMap = new Map(cards.filter(c => visibleSet.has(c.id)).map(c => [c.id, c]));
+            const reorderedVisible = currentVisibleOrder.map(id => visibleMap.get(id)).filter(Boolean);
+
+            let vPtr = 0;
+            cards = cards.map(c => visibleSet.has(c.id) ? reorderedVisible[vPtr++] : c);
+
+            saveCardsToStorage();
+            renderCards();
+
+            draggedCardId = null;
+            draggedEl = null;
+
+            setTimeout(() => { suppressNextClick = false; }, 120);
+        }
+
+        window.addEventListener('pointermove', handleGlobalPointerMove, { passive: false });
+        window.addEventListener('pointerup', handleGlobalPointerEnd);
+        window.addEventListener('pointercancel', handleGlobalPointerEnd);
+
+        // ============================================================
+        // MODALS (DETAIL & FORM)
+        // ============================================================
+        function openDetailModal(cardId) {
+            const card = cards.find(c => c.id === cardId);
+            if (!card) return;
+
+            selectedCardId = card.id;
+            const total = getTotalNetWorth();
+            const pct = total > 0 ? ((card.balance || 0) / total) * 100 : 0;
+            const pctText = pct % 1 === 0 ? `${pct.toFixed(0)}%` : `${pct.toFixed(1)}%`;
+
+            detailCardName.textContent = card.name;
+            detailCategory.textContent = card.category;
+            detailPercent.textContent = pctText;
+            detailBalance.textContent = formatIDR(card.balance);
+
+            const trimmedNotes = (card.notes || '').trim();
+            if (trimmedNotes) {
+                detailNotesText.textContent = trimmedNotes;
+                detailNotesWrapper.classList.remove('hidden');
+            } else {
+                detailNotesText.textContent = '';
+                detailNotesWrapper.classList.add('hidden');
+            }
+
+            detailUpdatedAt.textContent = `Terakhir diperbarui: ${formatRelativeTime(card.updatedAt)}`;
+            detailModal.classList.add('open');
+        }
+
+        function closeDetailModal() {
+            detailModal.classList.remove('open');
+            selectedCardId = null;
+        }
+
+        function openFormModal(card = null) {
+            if (card) {
+                editingCardId = card.id;
+                formModalTitle.textContent = 'Edit Kartu';
+                cardNameInput.value = card.name;
+                cardCategoryInput.value = card.category;
+                cardBalanceInput.value = card.balance;
+                cardLogoInput.value = VALID_LOGO_KEYS.includes(card.logo) ? card.logo : 'auto';
+                cardNotesInput.value = card.notes || '';
+                selectedTheme = card.theme;
+            } else {
+                editingCardId = null;
+                formModalTitle.textContent = 'Tambah Kartu';
+                cardForm.reset();
+                cardCategoryInput.value = activeFilter !== 'All' ? activeFilter : 'Cash';
+                cardLogoInput.value = 'auto';
+                cardNotesInput.value = '';
+                selectedTheme = 'sapphire';
+            }
+            renderThemePicker();
+            formModal.classList.add('open');
+            setTimeout(() => cardNameInput.focus(), 200);
+        }
+
+        function closeFormModal() {
+            formModal.classList.remove('open');
+            editingCardId = null;
+        }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        privacyToggleBtn.addEventListener('click', () => {
+            isPrivacyHidden = !isPrivacyHidden;
+            eyeIcon.innerHTML = isPrivacyHidden
+                ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`
+                : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+            renderSummary();
+            renderCards();
+        });
+
+        addCardBtn.addEventListener('click', () => openFormModal());
+        emptyAddBtn.addEventListener('click', () => openFormModal());
+
+        sortSelect.addEventListener('change', (e) => {
+            activeSort = e.target.value;
+            saveSortToStorage();
+            renderCards();
+        });
+
+        closeDetailBtn.addEventListener('click', closeDetailModal);
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeDetailModal();
+        });
+
+        editCardBtn.addEventListener('click', () => {
+            const card = cards.find(c => c.id === selectedCardId);
+            if (!card) return;
+            closeDetailModal();
+            openFormModal(card);
+        });
+
+        deleteCardBtn.addEventListener('click', () => {
+            if (!selectedCardId) return;
+            cards = cards.filter(c => c.id !== selectedCardId);
+            saveCardsToStorage();
+            closeDetailModal();
+            renderAll();
+            showToast('Kartu dihapus');
+        });
+
+        closeFormBtn.addEventListener('click', closeFormModal);
+        cancelFormBtn.addEventListener('click', closeFormModal);
+        formModal.addEventListener('click', (e) => {
+            if (e.target === formModal) closeFormModal();
+        });
+
+        cardForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = cardNameInput.value.trim();
+            const category = cardCategoryInput.value;
+            const balance = Math.max(0, Number(cardBalanceInput.value) || 0);
+            const logo = VALID_LOGO_KEYS.includes(cardLogoInput.value) ? cardLogoInput.value : 'auto';
+            const notes = cardNotesInput.value.trim();
+            const nowIso = new Date().toISOString();
+
+            if (!name) return;
+
+            if (editingCardId) {
+                const target = cards.find(c => c.id === editingCardId);
+                if (target) {
+                    target.name = name;
+                    target.category = category;
+                    target.balance = balance;
+                    target.theme = selectedTheme;
+                    target.logo = logo;
+                    target.notes = notes;
+                    target.updatedAt = nowIso;
+                }
+                showToast('Kartu diperbarui');
+            } else {
+                cards.unshift({
+                    id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    category,
+                    balance,
+                    theme: selectedTheme,
+                    logo,
+                    notes,
+                    updatedAt: nowIso
+                });
+                showToast('Kartu ditambahkan');
+            }
+
+            saveCardsToStorage();
+            closeFormModal();
+            renderAll();
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        loadFromStorage();
+        renderAll();
+    </script>
+</body>
+</html>
