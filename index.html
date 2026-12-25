@@ -1312,7 +1312,8 @@
             const list = getFilteredAndSortedCards();
             const expandedIdx = expandedCardId ? list.findIndex(c => c.id === expandedCardId) : -1;
             const hasExpanded = expandedIdx !== -1;
-            const extraSpace = hasExpanded ? (CARD_HEIGHT - CARD_STACK_OFFSET + 14) : 0;
+            const needsPush = expandedIdx !== -1 && expandedIdx < list.length - 1;
+            const extraSpace = needsPush ? (CARD_HEIGHT - CARD_STACK_OFFSET + 14) : 0;
 
             const stackHeight = list.length > 0
                 ? ((list.length - 1) * CARD_STACK_OFFSET) + CARD_HEIGHT + extraSpace
@@ -1365,7 +1366,8 @@
                 confirmingDeleteId = null;
             }
 
-            const extraSpace = expandedIdx !== -1 ? (CARD_HEIGHT - CARD_STACK_OFFSET + 14) : 0;
+            const needsPush = expandedIdx !== -1 && expandedIdx < list.length - 1;
+            const extraSpace = needsPush ? (CARD_HEIGHT - CARD_STACK_OFFSET + 14) : 0;
             const stackHeight = ((list.length - 1) * CARD_STACK_OFFSET) + CARD_HEIGHT + extraSpace;
             walletStack.style.height = `${stackHeight}px`;
 
