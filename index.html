@@ -232,6 +232,30 @@
             background: linear-gradient(135deg, rgba(225, 29, 72, 0.88) 0%, rgba(190, 18, 60, 0.86) 52%, rgba(136, 19, 55, 0.92) 100%);
         }
 
+        .theme-cyan {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.88) 0%, rgba(6, 182, 212, 0.82) 52%, rgba(14, 116, 144, 0.92) 100%);
+        }
+
+        .theme-indigo {
+            background: linear-gradient(135deg, rgba(67, 56, 202, 0.9) 0%, rgba(79, 70, 229, 0.86) 52%, rgba(49, 46, 129, 0.94) 100%);
+        }
+
+        .theme-teal {
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.88) 0%, rgba(15, 118, 110, 0.88) 52%, rgba(17, 94, 89, 0.94) 100%);
+        }
+
+        .theme-coral {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.88) 0%, rgba(234, 88, 12, 0.86) 52%, rgba(194, 65, 12, 0.92) 100%);
+        }
+
+        .theme-gold {
+            background: linear-gradient(135deg, rgba(202, 138, 4, 0.9) 0%, rgba(161, 98, 7, 0.88) 52%, rgba(113, 63, 18, 0.94) 100%);
+        }
+
+        .theme-obsidian {
+            background: linear-gradient(135deg, rgba(39, 39, 42, 0.94) 0%, rgba(24, 24, 27, 0.94) 52%, rgba(9, 9, 11, 0.96) 100%);
+        }
+
         /* EMV Metallic Chip */
         .card-chip {
             width: 38px;
@@ -596,12 +620,6 @@
                     </div>
                 </div>
 
-                <div>
-                    <label for="cardNotesInput" class="block text-[12px] font-medium text-ios-textMuted mb-1.5">Catatan (opsional)</label>
-                    <textarea id="cardNotesInput" rows="2" maxlength="160" placeholder="No. rekening, target, atau jatuh tempo..."
-                        class="w-full rounded-[14px] bg-white/10 border border-white/15 px-3.5 py-2.5 text-[13.5px] text-white placeholder-white/35 outline-none focus:border-white/40 resize-none"></textarea>
-                </div>
-
                 <div class="pt-2 flex gap-2.5">
                     <button id="cancelFormBtn" type="button"
                         class="flex-1 py-3 rounded-[16px] bg-white/10 border border-white/15 text-white text-[14px] font-semibold active:scale-95 transition">
@@ -733,7 +751,13 @@
             { id: 'violet', label: 'Rich Violet', className: 'theme-violet', swatch: '#7c3aed' },
             { id: 'amber', label: 'Warm Amber', className: 'theme-amber', swatch: '#d97706' },
             { id: 'slate', label: 'Slate Titanium', className: 'theme-slate', swatch: '#475569' },
-            { id: 'rose', label: 'Rose Crimson', className: 'theme-rose', swatch: '#e11d48' }
+            { id: 'rose', label: 'Rose Crimson', className: 'theme-rose', swatch: '#e11d48' },
+            { id: 'cyan', label: 'Ocean Cyan', className: 'theme-cyan', swatch: '#06b6d4' },
+            { id: 'indigo', label: 'Deep Indigo', className: 'theme-indigo', swatch: '#4f46e5' },
+            { id: 'teal', label: 'Nordic Teal', className: 'theme-teal', swatch: '#0d9488' },
+            { id: 'coral', label: 'Sunset Coral', className: 'theme-coral', swatch: '#f97316' },
+            { id: 'gold', label: 'Royal Gold', className: 'theme-gold', swatch: '#ca8a04' },
+            { id: 'obsidian', label: 'Obsidian Black', className: 'theme-obsidian', swatch: '#18181b' }
         ];
 
         const DEFAULT_CARDS = [
@@ -1813,7 +1837,6 @@
                 cardCategoryInput.value = card.category;
                 cardBalanceInput.value = card.balance;
                 cardLogoInput.value = VALID_LOGO_KEYS.includes(card.logo) ? card.logo : 'auto';
-                cardNotesInput.value = card.notes || '';
                 selectedTheme = card.theme;
             } else {
                 editingCardId = null;
@@ -1821,7 +1844,6 @@
                 cardForm.reset();
                 cardCategoryInput.value = activeFilter !== 'All' ? activeFilter : 'Cash';
                 cardLogoInput.value = 'auto';
-                cardNotesInput.value = '';
                 selectedTheme = 'sapphire';
             }
             renderThemePicker();
@@ -1888,7 +1910,7 @@
             const category = cardCategoryInput.value;
             const balance = Math.max(0, Number(cardBalanceInput.value) || 0);
             const logo = VALID_LOGO_KEYS.includes(cardLogoInput.value) ? cardLogoInput.value : 'auto';
-            const notes = cardNotesInput.value.trim();
+            const notes = '';
             const nowIso = new Date().toISOString();
 
             if (!name) return;
