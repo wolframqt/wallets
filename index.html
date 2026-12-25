@@ -378,7 +378,9 @@
     </div>
 
     <!-- Main Mobile-First Container -->
-    <main class="relative z-10 w-full max-w-[430px] mx-auto px-4 pt-5 pb-12 min-h-screen flex flex-col">
+    <main class="relative z-10 w-full max-w-[430px] mx-auto px-4 h-[100dvh] flex flex-col overflow-hidden">
+        <!-- Fixed Top Section -->
+        <div class="shrink-0 pt-5 pb-3">
         <!-- Top Header -->
         <header class="flex items-center justify-between mb-4">
             <h1 class="text-[32px] font-extrabold tracking-tight text-white leading-none">Wallets</h1>
@@ -433,7 +435,7 @@
         </section>
 
         <!-- Category Filter Pills & Sort Controls -->
-        <section class="flex items-center justify-between gap-2 mb-3">
+        <section class="flex items-center justify-between gap-2">
             <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
                 <!-- Dynamic filter pills injected by JS -->
             </div>
@@ -446,9 +448,10 @@
                 <option value="name_desc">Z–A</option>
             </select>
         </section>
+        </div>
 
-        <!-- Wallet Cards Stack -->
-        <section class="flex-1 flex flex-col">
+        <!-- Scrollable Wallet Cards Stack -->
+        <section class="flex-1 flex flex-col overflow-y-auto no-scrollbar pt-1 pb-12">
             <div id="walletStack" class="wallet-stack">
                 <!-- Cards rendered dynamically -->
             </div>
