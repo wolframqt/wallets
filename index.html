@@ -251,6 +251,15 @@
             border-radius: 3px;
         }
 
+        /* Inline Expanded Action Panel */
+        .expanded-panel {
+            position: absolute;
+            left: 0;
+            right: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            z-index: 2;
+        }
+
         /* Bottom Sheet Modals */
         .modal-backdrop {
             position: fixed;
@@ -907,6 +916,8 @@
         let activeFilter = 'All';
         let activeSort = 'manual';
         let selectedCardId = null;
+        let expandedCardId = null;
+        let confirmingDeleteId = null;
         let editingCardId = null;
         let selectedTheme = 'sapphire';
         let toastTimer = null;
@@ -1305,21 +1316,37 @@
             emptyState.classList.add('hidden');
             dragHint.classList.toggle('hidden', list.length < 2);
 
-            const stackHeight = ((list.length - 1) * CARD_STACK_OFFSET) + CARD_HEIGHT;
+            const expandedIdx = expandedCardId ? list.findIndex(c => c.id === expandedCardId) : -1;
+            const expandedCard = expandedIdx !== -1 ? list[expandedIdx] : null;
+            if (!expandedCard) {
+                expandedCardId = null;
+                confirmingDeleteId = null;
+            }
+
+            const hasNotes = Boolean(expandedCard && (expandedCard.notes || '').trim());
+            const panelHeight = hasNotes ? 124 : 82;
+            const panelGap = 10;
+            const extraSpace = expandedCard ? (CARD_HEIGHT - CARD_STACK_OFFSET + panelGap + panelHeight + panelGap) : 0;
+
+            const stackHeight = ((list.length - 1) * CARD_STACK_OFFSET) + CARD_HEIGHT + extraSpace;
             walletStack.style.height = `${stackHeight}px`;
 
-            walletStack.innerHTML = list.map((card, index) => {
+            const cardsHtml = list.map((card, index) => {
                 const pct = total > 0 ? ((card.balance || 0) / total) * 100 : 0;
                 const pctText = pct % 1 === 0 ? `${pct.toFixed(0)}%` : `${pct.toFixed(1)}%`;
-                const topY = index * CARD_STACK_OFFSET;
+                let topY = index * CARD_STACK_OFFSET;
+                if (expandedIdx !== -1 && index > expandedIdx) {
+                    topY += extraSpace;
+                }
                 const logoMarkup = getCardLogoMarkup(card);
+                const isExpanded = card.id === expandedCardId;
 
                 return `
                     <article
                         class="wallet-card ${getThemeClass(card.theme)}"
                         data-id="${escapeHTML(card.id)}"
                         data-index="${index}"
-                        style="transform: translateY(${topY}px); z-index: ${index + 1};">
+                        style="transform: translateY(${topY}px); z-index: ${isExpanded ? 40 : index + 1};">
                         <!-- Centered Watermark Logo (50% opacity, behind text) -->
                         ${logoMarkup ? `<div class="card-watermark" aria-hidden="true">${logoMarkup}</div>` : ''}
 
@@ -1344,6 +1371,84 @@
                     </article>
                 `;
             }).join('');
+
+            let panelHtml = '';
+            if (expandedCard) {
+                const panelY = (expandedIdx * CARD_STACK_OFFSET) + CARD_HEIGHT + panelGap;
+                const notesText = (expandedCard.notes || '').trim();
+                const isConfirming = confirmingDeleteId === expandedCard.id;
+
+                panelHtml = `
+                    <div id="expandedActionPanel" class="expanded-panel" style="transform: translateY(${panelY}px); z-index: 35;">
+                        <div class="satin-glass rounded-[18px] p-3 space-y-2.5">
+                            ${notesText ? `<p class="text-[12px] text-white/85 leading-snug px-1 truncate">${escapeHTML(notesText)}</p>` : ''}
+                            <div class="flex items-center justify-between gap-2 px-1">
+                                <span class="text-[11px] text-ios-textMuted">Diperbarui ${formatRelativeTime(expandedCard.updatedAt)}</span>
+                                <button type="button" id="inlineCloseBtn" class="text-[11px] font-semibold text-white/75 hover:text-white">Tutup</button>
+                            </div>
+                            ${isConfirming ? `
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="inlineCancelDeleteBtn"
+                                        class="flex-1 py-2.5 rounded-[13px] bg-white/10 border border-white/15 text-white text-[13px] font-semibold active:scale-95 transition">
+                                        Batal
+                                    </button>
+                                    <button type="button" id="inlineConfirmDeleteBtn"
+                                        class="flex-1 py-2.5 rounded-[13px] bg-rose-500 text-white text-[13px] font-semibold active:scale-95 transition">
+                                        Ya, Hapus
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="inlineEditBtn"
+                                        class="py-2.5 rounded-[13px] bg-white text-black text-[13px] font-semibold active:scale-95 transition">
+                                        Edit Kartu
+                                    </button>
+                                    <button type="button" id="inlineDeleteBtn"
+                                        class="py-2.5 rounded-[13px] bg-rose-500/20 border border-rose-400/35 text-rose-200 text-[13px] font-semibold active:scale-95 transition">
+                                        Hapus
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            walletStack.innerHTML = cardsHtml + panelHtml;
+
+            if (expandedCard) {
+                document.getElementById('inlineCloseBtn')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    expandedCardId = null;
+                    confirmingDeleteId = null;
+                    renderCards();
+                });
+                document.getElementById('inlineEditBtn')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const card = cards.find(c => c.id === expandedCardId);
+                    if (card) openFormModal(card);
+                });
+                document.getElementById('inlineDeleteBtn')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    confirmingDeleteId = expandedCardId;
+                    renderCards();
+                });
+                document.getElementById('inlineCancelDeleteBtn')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    confirmingDeleteId = null;
+                    renderCards();
+                });
+                document.getElementById('inlineConfirmDeleteBtn')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const targetId = expandedCardId;
+                    expandedCardId = null;
+                    confirmingDeleteId = null;
+                    cards = cards.filter(c => c.id !== targetId);
+                    saveCardsToStorage();
+                    renderAll();
+                    showToast('Kartu dihapus');
+                });
+            }
 
             attachCardInteractions();
         }
@@ -1389,7 +1494,14 @@
                         return;
                     }
                     const id = el.dataset.id;
-                    openDetailModal(id);
+                    if (expandedCardId === id) {
+                        expandedCardId = null;
+                        confirmingDeleteId = null;
+                    } else {
+                        expandedCardId = id;
+                        confirmingDeleteId = null;
+                    }
+                    renderCards();
                 });
 
                 el.addEventListener('pointerdown', (e) => {
@@ -1415,6 +1527,13 @@
 
         function startDrag() {
             if (!draggedEl || !draggedCardId) return;
+            if (expandedCardId) {
+                expandedCardId = null;
+                confirmingDeleteId = null;
+                renderCards();
+                draggedEl = walletStack.querySelector(`.wallet-card[data-id="${CSS.escape(draggedCardId)}"]`);
+                if (!draggedEl) return;
+            }
             isDragging = true;
             suppressNextClick = true;
 
